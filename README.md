@@ -11,7 +11,7 @@ SlimX layering:
 | Model execution | `slimx` | providers, payloads, retries, parallel fan-out |
 | Knowledge / retrieval | `SlimX-RAG` | ingest, chunk, embed, index, retrieve, cite |
 | **Connector transport** | **`SlimX-MCP`** | **SSRF-guarded, size/time-capped MCP JSON-RPC** |
-| Reasoning workspace | `slimx-brainstorm` (ControlRoom) | UI, registry, permissions, orchestration |
+| Reasoning workspace | ControlRoom | UI, registry, permissions, orchestration |
 
 ## What it owns — and deliberately does not
 
@@ -25,8 +25,7 @@ timeout | oversize | unreadable | mcp_error`).
 **Does not own:** connector registries, OAuth token lifecycles, tool whitelisting policy,
 approval models, or UI. The host application resolves auth headers (it owns the secrets)
 and passes them in; only `Authorization` / `x-api-key` are forwarded to the remote.
-Generic *write* tool invocation is not special-cased here — hosts must gate what they
-call through their own policy (ControlRoom invokes read-only whitelisted tools only).
+Hosts authorize each tool. The transport can carry writes. Read-only lookup is a host policy.
 
 ## Package mode
 
@@ -80,10 +79,10 @@ service instead (its `_json_rpc` chokepoint delegates; **no silent fallback** �
 service is down, MCP operations fail loudly and `/health/deep` reports it):
 
 ```bash
-# in slimx-brainstorm/.env
+# In the ControlRoom environment file
 ENABLE_SLIMX_MCP_SERVICE=true
 SLIMX_MCP_INTERNAL_TOKEN=<one value, both containers>
-COMPOSE_PROFILES=mcp-service   # builds this repo from the sibling checkout ../SlimX-MCP
+COMPOSE_PROFILES=mcp-service   # use the build source selected by the host
 ```
 
 ## Development
